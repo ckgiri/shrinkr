@@ -1,8 +1,13 @@
 <div align="center">
 
-<h1>shrinkr</h1>
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/shrinkr/main/docs/shrinkr-logo-dark.png">
+    <img src="https://raw.githubusercontent.com/ckgiri/shrinkr/main/docs/shrinkr-logo.png" alt="shrinkr" width="300">
+  </picture>
+</h1>
 
-<h3>Shrink images before upload and remove the private data inside them.</h3>
+<h3>Resize, compress and convert images in the browser.</h3>
 
 <p>
   <a href="https://www.npmjs.com/package/shrinkr"><img src="https://img.shields.io/npm/v/shrinkr?color=blue" alt="npm version"></a>
@@ -16,6 +21,7 @@
 <p>
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#recipes">Recipes</a> ·
   <a href="#what-it-removes">What it removes</a> ·
   <a href="#api">API</a> ·
   <a href="#options">Options</a> ·
@@ -27,37 +33,47 @@
 
 </div>
 
-**shrinkr** is a lightweight, zero-dependency library that makes images small and safe to upload. In the browser it resizes, compresses and converts photos to WebP before they leave the device. Everywhere, it reads and removes the metadata hidden inside image files: GPS location, the date and time, the camera's serial number, names and editing software. Removing metadata is lossless: the image data stays byte-for-byte the same.
-
-Your users' photos contain their home location. Remove it in one line, and make uploads 10× smaller.
+**shrinkr** is a fast, lightweight image resizer, compressor and converter for the browser. It resizes, crops, compresses and converts images (JPEG, PNG, WebP) with the browser's own decoder, runs in a Web Worker, and has zero dependencies. It also reads and removes EXIF and other metadata, such as GPS coordinates and camera details, in the browser and in Node.js, without re-encoding the image.
 
 ```js
-import { shrink } from "shrinkr/browser";
+import { shrink, convert } from "shrinkr/browser";
 
-const file = await shrink(input.files[0]);
-// A 4032×3024 phone photo with GPS becomes a 2048×1536 WebP with no metadata, a fraction of the size.
+// Resize to fit 2048×2048 and compress to WebP. EXIF metadata is removed.
+const photo = await shrink(file);
+
+// Convert to JPEG at the original size.
+const jpeg = await convert(file, "jpeg");
+
+// A 400×400 avatar, cropped to fill the square.
+const avatar = await shrink(file, { width: 400, height: 400, fit: "cover" });
 ```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/shrinkr/main/docs/shrinkr-preview-dark.png">
+    <img src="https://raw.githubusercontent.com/ckgiri/shrinkr/main/docs/shrinkr-preview.png" alt="A 4032 × 3024 JPEG photo of 3.7 MB from an iPhone 15 Pro, with GPS coordinates 19.0760° N, 72.8777° E, the camera serial number and the date taken in its EXIF data. After shrink() it is a 2048 × 1536 WebP of 95 KB, about 40 times smaller, and the location, serial number and date are removed." width="100%">
+  </picture>
+</p>
 
 ## Why
 
-- **Photos give away where people live.** Phones write the GPS position into every photo they take, often to within a few metres. Photos are usually taken at home. Post one on a marketplace, a dating profile or a support ticket, and anyone who downloads it can read the address.
-- **They carry more than location.** The date and time it was taken, the phone model and its serial number, the owner's name, the editing app, and sometimes a thumbnail of the uncropped original.
-- **They're huge.** A phone photo is 3 to 12 MB and 12 to 48 megapixels. Most sites show it at 1 or 2 megapixels. Uploading the full file wastes your users' data, your bandwidth and your storage, and makes forms slow on mobile networks.
-
-Re-encoding through a canvas drops metadata, but only in the browser, and only if every upload path does it. shrinkr does both jobs in the browser, and gives your server a lossless way to clean whatever still gets through.
+- **Upload size.** Phone photos are usually 3 to 12 MB and 12 to 48 megapixels, while most sites display them at 1 or 2 megapixels. Resizing and compressing in the browser makes uploads faster and saves bandwidth and storage.
+- **Metadata.** Photos often carry EXIF data such as GPS coordinates, the date taken and the camera's serial number. shrinkr removes it when it re-encodes, and can strip it losslessly in the browser or on the server.
 
 ## ✨ Features
 
-- 📍 **Removes private data**: GPS location, dates, serial numbers, names, software, comments, thumbnails, maker notes, XMP and IPTC
-- 🔍 **Reads metadata too**: `readMetadata` returns the location, date, camera and every metadata block, so you can warn users or audit uploads
-- 🎯 **Lossless stripping**: removes metadata without re-encoding; the pixels and the compressed image data don't change
-- 🧭 **Keeps what matters**: the color profile and the orientation stay by default, so photos look the same and stay upright
-- 🖼️ **JPEG, PNG, WebP, HEIC and AVIF**: EXIF in both byte orders, XMP, IPTC, ICC, PNG text chunks, WebP extended chunks, HEIC and AVIF metadata items
-- 📉 **Shrinks in the browser**: resize with high-quality downscaling, convert to WebP, hit a target file size with `maxBytes`
-- 🧵 **Off the main thread**: runs in a Web Worker when it can, with no extra file to host, and falls back to the main thread under a strict Content Security Policy
-- 🖥️ **Server cleaning**: `shrinkr/node` strips uploaded files in place, with no native modules
-- 🛡️ **Safe on hostile files**: bounded loops, checked lengths, clear `ShrinkrError` codes, fuzz-tested
-- 📦 **Zero dependencies**: about 12 KB minified and gzipped for metadata, 15 KB with the browser shrinker, with TypeScript types
+- 📐 **Resize**: fit within a maximum width, height or pixel count, with high-quality step-down scaling; never enlarges unless asked
+- ✂️ **Crop and fit**: exact sizes with `fit: "cover"` (crop), `"contain"` (pad with a color) or `"fill"` (stretch), and a crop position
+- 🗜️ **Compress**: set the quality, or a target file size with `maxBytes`
+- 🔁 **Convert**: WebP, JPEG and PNG, and AVIF where the browser can encode it; transparent images get a background color in JPEG
+- 🖼️ **Responsive sizes**: several widths from one decode with `shrinkSizes`, and a `srcset` helper
+- 📦 **Batch processing**: `shrinkAll` with a concurrency limit, progress events, per-file errors and an `AbortSignal`
+- 🧵 **Web Worker**: runs off the main thread with no extra file to host, and falls back to the main thread under a strict Content Security Policy
+- 📍 **EXIF metadata removal**: GPS coordinates, dates, serial numbers, names, software, comments, thumbnails, XMP and IPTC; lossless, so the image data doesn't change
+- 🔍 **Read metadata**: GPS coordinates, date taken, camera, orientation and every metadata block in JPEG, PNG, WebP, HEIC and AVIF files
+- 🖥️ **Node.js**: `shrinkr/node` strips uploaded files on the server, with no native modules
+- 🛡️ **Robust**: bounded parsing of damaged and hostile files, clear `ShrinkrError` codes, fuzz-tested
+- 📦 **Zero dependencies**: about 17 KB minified and gzipped for the browser entry, 12 KB for metadata only, with TypeScript types
 
 ## Installation
 
@@ -69,27 +85,111 @@ Three entries:
 
 | Import | Use it for | Runs in |
 |---|---|---|
+| `shrinkr/browser` | `shrink`, `convert`, `shrinkSizes`, `shrinkAll`: resize, crop, compress and convert, plus everything in `shrinkr` | Browsers |
 | `shrinkr` | `readMetadata`, `stripMetadata`, `hasPrivateData`: read and remove metadata, losslessly | Anywhere: browsers, Node.js 18+, Deno, Bun, edge runtimes |
-| `shrinkr/browser` | `shrink`, `shrinkWithReport`: resize, compress and convert, plus everything in `shrinkr` | Browsers |
 | `shrinkr/node` | `stripFile`, `stripBuffer`, `readFileMetadata`, plus everything in `shrinkr` | Node.js |
 
 ## Quick start
 
-### An upload form
-
-```html
-<input type="file" id="photo" accept="image/*" />
-```
+### Resize and compress
 
 ```js
 import { shrink } from "shrinkr/browser";
 
-document.querySelector("#photo").addEventListener("change", async (event) => {
-  const original = event.target.files[0];
-  const file = await shrink(original, { maxWidth: 1600, maxHeight: 1600 });
+const small = await shrink(file); // fits 2048×2048, WebP, quality 0.82
+const smaller = await shrink(file, { maxWidth: 1200, quality: 0.7 });
+const underOneMb = await shrink(file, { maxBytes: 1_000_000 });
+```
+
+`shrink` resolves to a `File` named after the input with the new extension: `IMG_1234.jpg` becomes `IMG_1234.webp`. Files that are already small, fit the limits and have no metadata to remove come back unchanged.
+
+### Exact size
+
+```js
+const square = await shrink(file, { width: 400, height: 400, fit: "cover" }); // crop to fill
+const boxed = await shrink(file, { width: 400, height: 400, fit: "contain", background: "#fff" }); // pad
+const banner = await shrink(file, { width: 1200, height: 300, fit: "cover", position: "top" });
+```
+
+### Convert
+
+```js
+import { convert } from "shrinkr/browser";
+
+const jpeg = await convert(pngFile, "jpeg"); // same size, transparent areas become white
+const webp = await convert(file, "webp", { quality: 0.9 });
+```
+
+### Read and remove metadata
+
+```js
+import { readMetadata, stripMetadata } from "shrinkr";
+
+const meta = await readMetadata(file);
+meta.gps;         // { latitude: 51.5007, longitude: -0.1246 }
+meta.takenAt;     // Date
+meta.camera;      // { make: "Apple", model: "iPhone 15 Pro", serial: "..." }
+meta.privateData; // ["gps", "date", "serial", "software"]
+
+const clean = await stripMetadata(file); // a File, same pixels, no GPS
+```
+
+## Recipes
+
+### Avatar, 400×400
+
+```js
+import { shrink } from "shrinkr/browser";
+
+const avatar = await shrink(file, { width: 400, height: 400, fit: "cover", format: "webp", quality: 0.85 });
+```
+
+The center of the image is kept; use `position: "top"` for portraits. Images smaller than 400 pixels come back as the largest square they fill, not stretched; pass `enlarge: true` for exactly 400×400.
+
+### Responsive images with srcset
+
+```js
+import { shrinkSizes, srcset } from "shrinkr/browser";
+
+const images = await shrinkSizes(file, [320, 640, 1280]); // [{ width, height, file }], decoded once
+
+const urls = await Promise.all(images.map((image) => uploadAndGetUrl(image.file)));
+img.srcset = srcset(images, (image, i) => urls[i]); // "https://… 320w, https://… 640w, https://… 1280w"
+img.sizes = "(max-width: 700px) 100vw, 700px";
+```
+
+Widths larger than the original are left out unless you pass `enlarge: true`.
+
+### Upload form with progress
+
+```html
+<input type="file" id="photos" accept="image/*" multiple />
+<progress id="bar" value="0" max="1"></progress>
+```
+
+```js
+import { shrinkAll } from "shrinkr/browser";
+
+const bar = document.querySelector("#bar");
+const controller = new AbortController(); // call controller.abort() to cancel
+
+document.querySelector("#photos").addEventListener("change", async (event) => {
+  const results = await shrinkAll(event.target.files, {
+    maxWidth: 1600,
+    maxHeight: 1600,
+    concurrency: 2,
+    signal: controller.signal,
+    onProgress: ({ done, total }) => {
+      bar.max = total;
+      bar.value = done;
+    },
+  });
 
   const body = new FormData();
-  body.append("photo", file); // a File: "IMG_1234.webp", no GPS, no camera data
+  for (const { file, result, error } of results) {
+    if (result) body.append("photos", result);
+    else console.warn(`Skipped ${file.name}: ${error.message}`);
+  }
   await fetch("/upload", { method: "POST", body });
 });
 ```
@@ -107,10 +207,9 @@ export function PhotoInput({ onReady }) {
     const original = event.target.files?.[0];
     if (!original) return;
     try {
-      const { file, before, removed } = await shrinkWithReport(original, { maxBytes: 1_000_000 });
-      if (removed.includes("gps")) setNote("We removed the location from your photo.");
+      const { file, removed } = await shrinkWithReport(original, { maxBytes: 1_000_000 });
+      if (removed.includes("gps")) setNote("GPS coordinates were removed from the photo.");
       onReady(file);
-      console.log(`${before.bytes} → ${file.size} bytes`);
     } catch (err) {
       if (err instanceof ShrinkrError && err.code === "ERR_HEIC_UNSUPPORTED") {
         setNote("This browser can't open HEIC photos. Please choose a JPEG.");
@@ -127,23 +226,9 @@ export function PhotoInput({ onReady }) {
 }
 ```
 
-### Warn before upload
+### Server-side cleaning with shrinkr/node
 
-```js
-import { readMetadata } from "shrinkr";
-
-const meta = await readMetadata(file);
-if (meta.gps) {
-  console.log(`This photo shows where it was taken: ${meta.gps.latitude}, ${meta.gps.longitude}`);
-}
-meta.takenAt;    // Date
-meta.camera;     // { make: "Apple", model: "iPhone 15 Pro", serial: "..." }
-meta.privateData; // ["gps", "date", "serial", "software"]
-```
-
-### Clean uploads on the server
-
-Never trust the client to clean files. Strip every upload on the server too. It's lossless and fast, and needs no image library.
+Files can reach your server without going through the browser code, so strip metadata there too. It's lossless and needs no image library.
 
 Express with multer:
 
@@ -185,17 +270,17 @@ export async function POST(request) {
 }
 ```
 
-### Plug in a HEIC decoder
+### HEIC with a decoder of your choice
 
-Safari opens HEIC photos natively. Other browsers can't. Pass a `decode` function to handle them; it's only called when the browser fails.
+Safari decodes HEIC natively. Other browsers don't. Pass a `decode` function; it's only called when the browser fails.
 
 ```js
 import { shrink } from "shrinkr/browser";
 
 const file = await shrink(input, {
   decode: async (blob) => {
-    const { default: convert } = await import("some-heic-decoder"); // load it only when needed
-    return convert(blob); // a JPEG or PNG Blob, or an ImageBitmap
+    const { default: toJpeg } = await import("some-heic-decoder"); // loaded only when needed
+    return toJpeg(blob); // a JPEG or PNG Blob, or an ImageBitmap
   },
 });
 ```
@@ -227,7 +312,7 @@ EXIF is rebuilt from an allow-list, not cleaned with a block-list: any tag shrin
 
 `remove: "all"` removes everything, camera data included, except what `keep` lists (by default the color profile and orientation). `remove: "all", keep: []` leaves only the image.
 
-`shrink` re-encodes the pixels through a canvas, so its output has no metadata at all: no EXIF, XMP or IPTC. The orientation is applied to the pixels first, so the image stays upright.
+`shrink`, `convert`, `shrinkSizes` and `shrinkAll` re-encode the pixels through a canvas, so their output has no metadata at all: no EXIF, XMP or IPTC. The orientation is applied to the pixels first, so the image stays upright.
 
 ## API
 
@@ -261,8 +346,14 @@ EXIF is rebuilt from an allow-list, not cleaned with a block-list: any tag shrin
 
 | Function | Returns | What it does |
 |---|---|---|
-| `shrink(file, options?)` | `Promise<File>` | Resizes, compresses and converts an image, and removes all metadata |
+| `shrink(file, options?)` | `Promise<File>` | Resizes, crops, compresses and converts an image, and removes all metadata |
 | `shrinkWithReport(file, options?)` | `Promise<ShrinkReport>` | The same, and says what it did |
+| `convert(file, format, options?)` | `Promise<File>` | Converts to `"webp"`, `"jpeg"`, `"png"` or `"avif"` at the original size (unless resize options are given), upright and without metadata. Throws `ERR_FORMAT_UNSUPPORTED` when the browser can't encode the format |
+| `shrinkSizes(file, widths, options?)` | `Promise<{ width, height, file }[]>` | One image per width, from a single decode, sorted by width. Files are named `photo-640.webp`. Widths larger than the original are left out unless `enlarge`; if all are, you get one image at the original width |
+| `srcset(images, urlFor)` | `string` | `"url 320w, url 640w"` for a `srcset` attribute. `urlFor(image, index)` returns each image's URL |
+| `shrinkAll(files, options?)` | `Promise<{ file, result?, report?, error? }[]>` | Shrinks many files, `concurrency` at a time, in input order. `file` is the input; a failed file gets `error` instead of `result`, and the others carry on |
+
+All of them take `signal: AbortSignal`. Aborting rejects the promise with the signal's reason (an `AbortError` by default), and stops the worker.
 
 `ShrinkReport`:
 
@@ -275,7 +366,9 @@ EXIF is rebuilt from an allow-list, not cleaned with a block-list: any tag shrin
 | `quality` | `number?` | The quality used for lossy output |
 | `worker` | `boolean` | True when the work ran in a Web Worker |
 
-When the file is already small (under `skipBelow`), fits the size limits and has no private data, `shrink` returns it as it is. When re-encoding a JPEG, PNG or WebP that didn't need resizing would make it bigger, `shrink` strips the original losslessly instead. Pass `force: true` to always re-encode.
+When the file is already small (under `skipBelow`), fits the size limits and has no private data, `shrink` returns it as it is. When re-encoding a JPEG, PNG or WebP that didn't need resizing would make it bigger, `shrink` strips the original losslessly instead. Pass `force: true` to always re-encode. `convert` always re-encodes.
+
+`shrinkAll` calls `onProgress({ done, total, file, index, result?, error? })` as each file finishes, in the order they finish.
 
 ### `shrinkr/node`
 
@@ -298,9 +391,12 @@ Everything throws `ShrinkrError`, with a `code`:
 | `ERR_CORRUPT` | The file is damaged or truncated: a segment or chunk points past the end |
 | `ERR_HEIC_UNSUPPORTED` | `shrink` got a HEIC file the browser can't decode, and no `decode` option |
 | `ERR_DECODE` | The browser can't decode the image |
-| `ERR_ENCODE` | The browser can't encode the requested format |
+| `ERR_ENCODE` | The browser failed to encode the image |
+| `ERR_FORMAT_UNSUPPORTED` | The browser can't encode the format: `convert` to AVIF in most browsers, or to WebP in some Safari versions |
 | `ERR_MAX_BYTES` | `maxBytes` couldn't be reached |
-| `ERR_NOT_BROWSER` | `shrink` was called outside a browser |
+| `ERR_NOT_BROWSER` | `shrinkr/browser` functions were called outside a browser |
+
+An aborted call rejects with the `AbortSignal`'s reason, not a `ShrinkrError`.
 
 ## Options
 
@@ -312,30 +408,57 @@ Everything throws `ShrinkrError`, with a `code`:
 | `keep` | `["icc", "orientation"]` | What to keep: `"icc"` (color profile), `"orientation"`, `"copyright"`, `"date"`, `"camera"` (make, model, lens and exposure; always kept by `"private"`) |
 | `output` | the input path | `stripFile` only: where to write the cleaned file |
 
-### `shrink`, `shrinkWithReport`
+### `shrink`, `shrinkWithReport`, `convert`
+
+Size:
 
 | Option | Default | What it does |
 |---|---|---|
-| `maxWidth` | `2048` | Largest width in pixels. Images are never enlarged |
-| `maxHeight` | `2048` | Largest height in pixels |
+| `width`, `height` | none | With both, an exact output size shaped by `fit`. With one, a limit on that side |
+| `fit` | `"inside"` | `"inside"`: fit within the size, keeping the aspect ratio. `"cover"`: fill the size and crop the overflow. `"contain"`: fit within the size and pad the rest with `background`. `"fill"`: stretch to the size |
+| `position` | `"center"` | Which part `"cover"` keeps, or where `"contain"` places the image: `"center"`, `"top"`, `"bottom"`, `"left"` or `"right"` |
+| `enlarge` | `false` | Allow output bigger than the original. Without it, `"cover"` and `"fill"` boxes larger than the image shrink to fit it (keeping their shape), and `"contain"` pads around the image at its own size |
+| `maxWidth` | `2048` for `shrink` | Largest width in pixels, applied after `fit`. The 2048 default applies only when `width` and `height` aren't set, and never to `convert` |
+| `maxHeight` | `2048` for `shrink` | Largest height in pixels, same rules |
 | `maxPixels` | none | Largest width × height, for limits like "12 megapixels" |
-| `format` | `"webp"` | `"webp"`, `"jpeg"`, `"png"`, `"avif"` or `"keep"`. Falls back to JPEG where the browser can't encode WebP, and from AVIF to WebP to JPEG. `"keep"` keeps JPEG, PNG and WebP, and turns other formats into WebP |
+
+Encoding:
+
+| Option | Default | What it does |
+|---|---|---|
+| `format` | `"webp"` | `shrink` only: `"webp"`, `"jpeg"`, `"png"`, `"avif"` or `"keep"`. Falls back to JPEG where the browser can't encode WebP, and from AVIF to WebP to JPEG. `"keep"` keeps JPEG, PNG and WebP, and turns other formats into WebP. `convert` takes the format as its second argument and doesn't fall back |
 | `quality` | `0.82` | 0 to 1, for JPEG, WebP and AVIF |
 | `maxBytes` | none | Target size in bytes. Lowers the quality (down to `minQuality`), then the dimensions, until the file fits. Throws `ERR_MAX_BYTES` if it can't |
 | `minQuality` | `0.5` | The lowest quality `maxBytes` may use before shrinking the dimensions |
-| `background` | `"#fff"` | Fill for transparent pixels when the output is JPEG |
+| `background` | transparent, white for JPEG | Padding color for `fit: "contain"`, and the fill behind transparent pixels in JPEG output |
 | `worker` | `true` | Run in a Web Worker when the browser has `OffscreenCanvas` |
-| `force` | `false` | Always re-encode, even when the original is already small and clean |
-| `skipBelow` | `100000` | Size in bytes under which a clean file that fits the limits is returned as it is |
+| `force` | `false` | `shrink` only: always re-encode, even when the original is already small and clean |
+| `skipBelow` | `100000` | `shrink` only: size in bytes under which a clean file that fits the limits is returned as it is |
 | `decode` | none | `(file) => Promise<Blob \| ImageBitmap \| ImageData \| canvas \| img>`, for formats the browser can't open, such as HEIC outside Safari. Called only when the browser fails |
+| `signal` | none | An `AbortSignal` to cancel the work |
+
+### `shrinkSizes`
+
+Takes `format`, `quality`, `maxBytes` (per image), `minQuality`, `background`, `enlarge`, `worker`, `decode` and `signal`, as above.
+
+### `shrinkAll`
+
+Takes every `shrink` option, plus:
+
+| Option | Default | What it does |
+|---|---|---|
+| `concurrency` | `2` | How many files to work on at once |
+| `onProgress` | none | Called as each file finishes with `{ done, total, file, index, result?, error? }` |
+| `stopOnError` | `false` | Reject on the first error instead of carrying on |
+| `signal` | none | Cancels the batch: no new files start, and the promise rejects |
 
 ## Browser support
 
-`shrink` works in current Chrome, Edge, Firefox and Safari. It needs `createImageBitmap` or `HTMLImageElement`, and a canvas.
+`shrinkr/browser` works in current Chrome, Edge, Firefox and Safari. It needs `createImageBitmap` or `HTMLImageElement`, and a canvas.
 
 - **Worker**: used where `OffscreenCanvas` exists (Chrome 69+, Firefox 105+, Safari 16.4+). The worker is built from an inline Blob URL, so there's no extra file to host. If a Content Security Policy blocks `blob:` workers, or the worker fails for any other reason, shrinkr runs on the main thread instead. Allow `worker-src blob:` to keep the work off the main thread.
 - **WebP output**: Chrome, Edge and Firefox encode WebP. Where a browser can't (some Safari versions), shrinkr uses JPEG instead. Check `file.type` if you need to know.
-- **AVIF output**: `format: "avif"` is used only where the browser can encode AVIF through a canvas, which few can today. Otherwise it falls back to WebP, then JPEG.
+- **AVIF output**: `format: "avif"` is used only where the browser can encode AVIF through a canvas, which few can today. Otherwise `shrink` falls back to WebP, then JPEG, and `convert` throws `ERR_FORMAT_UNSUPPORTED`. Chrome 158 can't encode AVIF.
 - **HEIC input**: Safari decodes HEIC, so `shrink` handles iPhone photos there. Chrome, Edge and Firefox can't, and throw `ERR_HEIC_UNSUPPORTED` unless you pass `decode`. On iOS, the file picker often converts HEIC to JPEG anyway when the `accept` attribute doesn't list HEIC.
 - **Orientation**: browsers apply the EXIF orientation when decoding, so the output is upright with no orientation tag.
 
@@ -343,8 +466,8 @@ Everything throws `ShrinkrError`, with a `code`:
 
 ## Limits
 
-- **`shrink` re-encodes.** Output quality depends on the browser's encoder. JPEG and WebP are lossy; use `format: "png"` or `stripMetadata` when every pixel must stay the same.
-- **Color profiles in `shrink`.** Browsers convert images to sRGB when drawing them to a canvas, so wide-gamut (Display P3) photos lose some saturation. `stripMetadata` keeps the profile.
+- **The browser functions re-encode.** Output quality depends on the browser's encoder. JPEG and WebP are lossy; use `format: "png"` or `stripMetadata` when every pixel must stay the same.
+- **Color profiles when re-encoding.** Browsers convert images to sRGB when drawing them to a canvas, so wide-gamut (Display P3) photos lose some saturation. `stripMetadata` keeps the profile.
 - **HEIC and AVIF are cleaned in place.** shrinkr overwrites the Exif and XMP items with an empty structure of the same size, so no offsets change. The file size stays the same, and vendor-specific boxes outside those items are left alone.
 - **Extra JPEG images are dropped.** Gain maps (Ultra HDR), depth maps and MPF previews come after the main image and often carry their own metadata, so `stripMetadata` removes them. HDR photos display as standard dynamic range.
 - **Content credentials are removed.** C2PA manifests live in JPEG APP11 segments and are dropped with other unknown blocks.

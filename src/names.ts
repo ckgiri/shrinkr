@@ -14,3 +14,11 @@ export function outputName(name: string, fromType: string, toType: string): stri
   const stem = dot > 0 ? base.slice(0, dot) : base;
   return `${stem}.${ext}`;
 }
+
+/** "photo.jpg" at 640 wide as WebP: "photo-640.webp". */
+export function sizedName(name: string, toType: string, width: number): string {
+  const base = name || "image";
+  const dot = base.lastIndexOf(".");
+  const stem = dot > 0 ? base.slice(0, dot) : base;
+  return `${stem}-${width}.${EXTENSIONS[toType] ?? "img"}`;
+}

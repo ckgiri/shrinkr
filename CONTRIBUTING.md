@@ -42,8 +42,9 @@ npm run build      # builds dist/
 | [src/tiff.ts](src/tiff.ts) | The EXIF (TIFF) reader and writer, and the tag lists |
 | [src/policy.ts](src/policy.ts) | Strip options and the EXIF allow-list rebuild |
 | [src/collect.ts](src/collect.ts) | Turns EXIF, XMP and IPTC into `ImageMetadata` fields |
-| [src/render.ts](src/render.ts) | Decode, resize and encode. These functions are stringified into the Web Worker, so they must stay self-contained |
-| [src/browser.ts](src/browser.ts) | `shrink` and `shrinkWithReport` (`shrinkr/browser`) |
+| [src/render.ts](src/render.ts) | Decode, fit and crop layout, resize and encode. These functions are stringified into the Web Worker, so they must stay self-contained |
+| [src/browser.ts](src/browser.ts) | `shrink`, `shrinkWithReport`, `convert`, `shrinkSizes`, `srcset` and `shrinkAll` (`shrinkr/browser`) |
+| [src/pool.ts](src/pool.ts) | The concurrency pool behind `shrinkAll` |
 | [src/node.ts](src/node.ts) | `stripFile`, `stripBuffer` and `readFileMetadata` (`shrinkr/node`) |
 | [test/](test/) | Tests. `helpers.ts` builds test images with real EXIF, XMP, IPTC, PNG chunks and HEIC items |
 | [test/fixtures/](test/fixtures/) | Small WebP files made by Chrome, with no metadata of their own |

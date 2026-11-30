@@ -7,6 +7,8 @@ export type ShrinkrErrorCode =
   | "ERR_DECODE"
   | "ERR_ENCODE"
   | "ERR_MAX_BYTES"
+  | "ERR_FORMAT_UNSUPPORTED"
+  | "ERR_ABORTED"
   | "ERR_NOT_BROWSER";
 
 /** Thrown for input shrinkr can't read, decode or encode. Check `err.code`. */
