@@ -1,0 +1,55 @@
+name: Metadata not removed
+description: A file that still has GPS, a serial number, a name or other private data after shrinkr.
+title: "Not removed: "
+labels: ["privacy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please don't attach a photo with real personal data.** Make a sample with the same structure instead: take a photo of a blank wall with the same phone or app, or write made-up GPS and names into a copy with a metadata editor, and check that nothing real is left.
+        If the only file that shows the problem is sensitive, [report it privately](https://github.com/ckgiri/shrinkr/security/advisories/new).
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample file
+      description: Attach the sample file (drag it here), or link to it. Zip it first if GitHub changes the format.
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Sample check
+      options:
+        - label: The sample has no real location, names, serial numbers or other personal data
+          required: true
+  - type: textarea
+    id: left
+    attributes:
+      label: What was left behind
+      description: Which data is still there after stripping, and how you found it (for example, exiftool output or `readMetadata` before and after).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code and options
+      description: The function you called (stripMetadata, stripFile, shrink...) and its options.
+      render: js
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where the file came from
+      placeholder: e.g. iPhone 15 camera app (HEIC), Pixel 8 Ultra HDR JPEG, Lightroom export, Photoshop "Save for Web"
+  - type: input
+    id: version
+    attributes:
+      label: shrinkr version
+      placeholder: e.g. 1.0.0
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime or browser
+      placeholder: e.g. Node 22, Chrome 131, Safari 18 on iOS

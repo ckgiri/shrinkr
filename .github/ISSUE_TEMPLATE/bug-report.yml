@@ -1,0 +1,38 @@
+name: Bug report
+description: Something else doesn't work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Private data left in a file after stripping? Use the \"Metadata not removed\" template instead. Please don't attach photos with real personal data."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the code, the options, the input file type and size, and the output or error (with its `code`).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: Entry
+      options:
+        - shrinkr
+        - shrinkr/browser
+        - shrinkr/node
+  - type: input
+    id: version
+    attributes:
+      label: shrinkr version
+      placeholder: e.g. 1.0.0
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime or browser
+      placeholder: e.g. Node 22, Chrome 131, Safari 18 on iOS, Bun 1.2

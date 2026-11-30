@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a sensitive file privately
+    url: https://github.com/ckgiri/shrinkr/security/advisories/new
+    about: If the only file that shows the problem contains real personal data, report it privately instead of attaching it here.
+  - name: Questions and ideas
+    url: https://github.com/ckgiri/shrinkr/discussions
+    about: "Ask how to use shrinkr, or share an idea before opening an issue."
