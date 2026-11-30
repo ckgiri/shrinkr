@@ -19,6 +19,7 @@
 </p>
 
 <p>
+  <a href="https://shrinkr-app.vercel.app"><b>Try it live</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#recipes">Recipes</a> ·
@@ -34,6 +35,8 @@
 </div>
 
 **shrinkr** is a fast, lightweight image resizer, compressor and converter for the browser. It resizes, crops, compresses and converts images (JPEG, PNG, WebP) with the browser's own decoder, runs in a Web Worker, and has zero dependencies. It also reads and removes EXIF and other metadata, such as GPS coordinates and camera details, in the browser and in Node.js, without re-encoding the image.
+
+**[Try it live →](https://shrinkr-app.vercel.app)** compress, resize and convert images, and remove EXIF metadata, right in your browser.
 
 ```js
 import { shrink, convert } from "shrinkr/browser";
